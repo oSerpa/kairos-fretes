@@ -607,7 +607,11 @@ document.addEventListener('DOMContentLoaded', function () {
         const valor = (campo) => (dados.get(campo) || '').trim();
 
         // Monta só as linhas que a pessoa preencheu
-        const linhas = ['Olá! Vim pelo site e quero um orçamento de frete.', '', `*Tipo:* ${valor('tipo')}`];
+        const linhas = ['Olá! Vim pelo site e quero um orçamento de frete.', ''];
+        // Se a pessoa montou a carga em 3D, a lista completa vai no lugar do tipo
+        const carga = window.KairosCarga && KairosCarga.linhasDoPedido ? KairosCarga.linhasDoPedido() : [];
+        if (carga.length) linhas.push(...carga, '');
+        else linhas.push(`*Tipo:* ${valor('tipo')}`);
         if (valor('origem')) linhas.push(`*Saindo de:* ${valor('origem')}`);
         if (valor('destino')) linhas.push(`*Indo para:* ${valor('destino')}`);
         if (valor('detalhes')) linhas.push(`*Detalhes:* ${valor('detalhes')}`);

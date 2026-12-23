@@ -15,6 +15,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&family=Quicksand:wght@600;700&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="carga.css">
 </head>
 
 <body>
@@ -32,6 +33,7 @@
             <ul id="navLinks" class="nav-links">
                 <li><a href="#inicio">Início</a></li>
                 <li><a href="#servicos">Serviços</a></li>
+                <li><a href="#montar">Montar Carga</a></li>
                 <li><a href="#como-funciona">Como Funciona</a></li>
                 <li><a href="#fotos">Trabalhos</a></li>
                 <li><a href="#contato">Contato</a></li>
@@ -73,7 +75,7 @@
                         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21h.01c5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.82 9.82 0 0 0 12.04 2Zm0 1.67c2.19 0 4.25.85 5.79 2.4a8.2 8.2 0 0 1 2.42 5.84c0 4.55-3.71 8.25-8.26 8.25a8.2 8.2 0 0 1-4.18-1.14l-.3-.18-3.12.82.83-3.04-.2-.31a8.18 8.18 0 0 1-1.26-4.38c0-4.55 3.71-8.26 8.28-8.26Zm-4.5 4.4c-.17 0-.44.06-.67.32-.23.25-.87.86-.87 2.09 0 1.23.9 2.42 1.02 2.58.13.17 1.75 2.8 4.33 3.82 2.14.85 2.58.68 3.04.64.47-.04 1.5-.61 1.71-1.2.21-.59.21-1.09.15-1.2-.06-.11-.23-.17-.48-.3-.25-.13-1.5-.74-1.73-.83-.23-.08-.4-.13-.57.13-.17.25-.65.83-.8 1-.15.17-.29.19-.55.06-.25-.13-1.06-.39-2.02-1.24-.75-.66-1.25-1.48-1.4-1.73-.15-.25-.02-.39.11-.51.11-.11.25-.29.38-.44.13-.15.17-.25.25-.42.08-.17.04-.31-.02-.44-.06-.13-.57-1.4-.79-1.91-.2-.5-.41-.43-.57-.44-.15-.01-.32-.01-.49-.01Z"></path></svg>
                         Solicitar Orçamento
                     </a>
-                    <a href="#servicos" class="btn-secundario">Ver serviços</a>
+                    <a href="#montar" class="btn-secundario">Montar minha carga</a>
                 </div>
 
                 <ul class="hero-provas" data-revelar>
@@ -178,6 +180,85 @@
 
             </div>
         </div>
+    </section>
+
+    <!-- ===== MONTE SUA CARGA EM 3D ===== -->
+    <!-- O catálogo e as medidas da picape ficam em js/carga/dados.js -->
+    <section id="montar" class="montador" data-estado="vazio">
+        <div class="container">
+            <div class="secao-topo" data-revelar>
+                <span class="etiqueta">Monte sua carga</span>
+                <h2>Veja se tudo <span class="destaque">cabe na picape</span></h2>
+                <p class="section-subtitle">Toque no que você vai levar. Cada item entra na caçamba em tamanho real, e a lista vai pronta para o orçamento.</p>
+            </div>
+
+            <div class="montador-grid">
+                <div class="montador-palco">
+                    <div class="montador-cena">
+                        <canvas id="montadorCanvas" role="img" aria-label="Picape em 3D com os itens escolhidos na caçamba"></canvas>
+                        <div class="montador-viagens" id="montadorViagens" role="group" aria-label="Escolher viagem" hidden></div>
+                    </div>
+                    <div class="montador-situacao">
+                        <div class="montador-situacao-linha">
+                            <h3 id="montadorTitulo" aria-live="polite">A picape está vazia</h3>
+                            <p class="montador-numeros"><span id="montadorPeso"></span><span id="montadorVolume"></span></p>
+                        </div>
+                        <div class="montador-barra" aria-hidden="true"><span id="montadorBarra"></span></div>
+                        <p class="montador-medidas" id="montadorMedidas"></p>
+                        <p class="montador-nao-cabe" id="montadorNaoCabe" hidden></p>
+                    </div>
+                </div>
+
+                <div class="montador-lado">
+                    <div class="montador-abas" id="montadorAbas" role="group" aria-label="Categorias"></div>
+                    <div class="montador-grade" id="montadorGrade"></div>
+
+                    <!-- Item que não está no catálogo: o cliente digita as medidas -->
+                    <form class="montador-outro" id="montadorOutro" hidden>
+                        <label class="orcamento-campo">
+                            <span>O que é?</span>
+                            <input type="text" name="nome" maxlength="40" placeholder="Ex.: piano, vitrine, máquina de costura" required>
+                        </label>
+                        <label class="orcamento-campo montador-terco">
+                            <span>Comprimento (cm)</span>
+                            <input type="number" name="comprimento" inputmode="decimal" min="1" max="800" step="any" placeholder="120" required>
+                        </label>
+                        <label class="orcamento-campo montador-terco">
+                            <span>Largura (cm)</span>
+                            <input type="number" name="largura" inputmode="decimal" min="1" max="800" step="any" placeholder="60" required>
+                        </label>
+                        <label class="orcamento-campo montador-terco">
+                            <span>Altura (cm)</span>
+                            <input type="number" name="altura" inputmode="decimal" min="1" max="800" step="any" placeholder="90" required>
+                        </label>
+                        <label class="orcamento-campo montador-meio">
+                            <span>Peso de cada um (kg)</span>
+                            <input type="number" name="peso" inputmode="decimal" min="0.1" max="5000" step="any" placeholder="40" required>
+                        </label>
+                        <label class="orcamento-campo montador-meio">
+                            <span>Quantidade</span>
+                            <input type="number" name="quantidade" inputmode="numeric" min="1" max="60" step="1" value="1" required>
+                        </label>
+                        <label class="montador-marcar"><input type="checkbox" name="empe"> Precisa ir em pé</label>
+                        <label class="montador-marcar"><input type="checkbox" name="fragil"> É frágil, nada pode ir em cima</label>
+                        <button type="submit" class="btn-cta">Colocar na picape</button>
+                    </form>
+
+                    <p class="montador-dica">Tamanhos e pesos são médias, e o número de viagens é uma estimativa que confirmamos no WhatsApp. Se o seu item for diferente, use "Outro item" e digite as medidas.</p>
+
+                    <div class="montador-resumo" id="montadorResumo" hidden>
+                        <div class="montador-resumo-topo">
+                            <h3>Sua carga</h3>
+                            <span id="montadorTotal"></span>
+                            <button type="button" class="montador-limpar" id="montadorLimpar">Limpar</button>
+                        </div>
+                        <ul class="montador-lista" id="montadorLista"></ul>
+                        <a href="#formOrcamento" class="btn-cta">Pedir orçamento desta carga</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <p class="montador-aviso" id="montadorAviso" role="status"></p>
     </section>
 
     <!-- ===== COMO FUNCIONA ===== -->
@@ -448,7 +529,13 @@
                     </div>
                 </div>
 
-                <fieldset class="orcamento-tipos">
+                <!-- Aparece no lugar dos tipos quando a pessoa montou a carga em 3D -->
+                <div class="orcamento-carga" id="orcamentoCarga" hidden>
+                    <div><b>Sua carga montada</b><span id="orcamentoCargaTexto"></span></div>
+                    <a href="#montar">Alterar</a>
+                </div>
+
+                <fieldset class="orcamento-tipos" id="orcamentoTipos">
                     <legend>O que vamos levar?</legend>
                         <label class="orcamento-chip"><input type="radio" name="tipo" value="Mudança" checked><span>Mudança</span></label>
                         <label class="orcamento-chip"><input type="radio" name="tipo" value="Móveis"><span>Móveis</span></label>
@@ -539,6 +626,11 @@
     <script src="js/libs/gsap.min.js" defer></script>
     <script src="js/libs/ScrollTrigger.min.js" defer></script>
     <script src="js/frete3d.js" defer></script>
+    <script src="js/carga/dados.js" defer></script>
+    <script src="js/carga/encaixe.js" defer></script>
+    <script src="js/carga/modelos.js" defer></script>
+    <script src="js/carga/cena.js" defer></script>
+    <script src="js/carga/montador.js" defer></script>
     <script src="script.js" defer></script>
     <script src="js/efeitos-premium.js" defer></script>
 
