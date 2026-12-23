@@ -59,7 +59,7 @@ body {
     background: var(--azul-950);
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
-    overflow-x: hidden;
+    overflow-x: clip; /* "hidden" impediria a picape do montador de grudar no topo */
 }
 
 img,
