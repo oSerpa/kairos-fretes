@@ -1,0 +1,467 @@
+/* =========================================================
+   MONTADOR DE CARGA EM 3D (ver js/carga/)
+   Usa as cores e curvas definidas no style.css
+   ========================================================= */
+.montador {
+    background: var(--azul-900);
+    /* "clip" em vez de "hidden": o palco precisa grudar no topo ao rolar */
+    overflow: clip;
+    isolation: isolate;
+}
+
+.montador::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -240px;
+    top: 80px;
+    width: 760px;
+    height: 760px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(80, 120, 220, 0.2), transparent 65%);
+    pointer-events: none;
+}
+
+.montador [hidden],
+.orcamento-card [hidden] { display: none; }
+
+.montador-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+}
+
+/* ---------- PALCO: picape 3D e situação da carga ---------- */
+.montador-palco {
+    position: sticky;
+    top: calc(var(--altura-header) + 16px);
+    border-radius: 28px;
+    background: radial-gradient(90% 80% at 50% 35%, #263a68 0%, #16213f 70%);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.montador-cena {
+    position: relative;
+    height: min(54vh, 480px);
+    min-height: 300px;
+}
+
+.montador-cena canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y; /* dedo na horizontal gira; na vertical rola a página */
+}
+
+.montador-cena canvas:active { cursor: grabbing; }
+
+.montador.sem-3d .montador-cena { display: none; }
+
+.montador-medidas {
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.montador-viagens {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.montador-viagens button,
+.montador-aba {
+    padding: 9px 15px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(15, 23, 46, 0.72);
+    font-size: 0.88rem;
+    font-weight: 500;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.82);
+    transition: background var(--transicao), color var(--transicao), border-color var(--transicao), transform 0.12s var(--ease-out);
+}
+
+.montador-viagens button:active,
+.montador-aba:active { transform: scale(0.96); }
+
+.montador-viagens button[aria-pressed="true"],
+.montador-aba[aria-pressed="true"] {
+    background: var(--gradiente-laranja);
+    border-color: transparent;
+    color: var(--azul-950);
+    font-weight: 600;
+}
+
+.montador-situacao {
+    padding: 18px 22px 20px;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(11, 18, 36, 0.55);
+}
+
+.montador-situacao-linha {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.montador-situacao h3 {
+    font-size: 1.3rem;
+    color: var(--branco);
+}
+
+.montador[data-estado="atencao"] .montador-situacao h3 { color: var(--laranja-claro); }
+
+.montador-numeros {
+    font-size: 0.92rem;
+    color: rgba(255, 255, 255, 0.72);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.montador-numeros span + span { margin-left: 14px; }
+
+.montador-barra {
+    height: 6px;
+    margin-top: 14px;
+    border-radius: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+}
+
+.montador-barra span {
+    display: block;
+    height: 100%;
+    background: var(--gradiente-laranja);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.4s var(--ease-out);
+}
+
+.montador-nao-cabe {
+    margin-top: 14px;
+    font-size: 0.92rem;
+    color: var(--laranja-claro);
+}
+
+/* ---------- CATÁLOGO ---------- */
+.montador-abas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.montador-grade {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.montador-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+    transition: border-color var(--transicao), background var(--transicao);
+}
+
+.montador-item.na-carga {
+    border-color: rgba(236, 149, 95, 0.65);
+    background: rgba(236, 149, 95, 0.09);
+}
+
+.montador-item-add {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 10px 8px;
+    border-radius: 18px;
+    text-align: left;
+    transition: transform 0.14s var(--ease-out);
+}
+
+.montador-item-add:active { transform: scale(0.97); }
+
+.montador-item-foto {
+    flex: 0 0 68px;
+    height: 68px;
+}
+
+.montador-item-foto canvas {
+    display: block;
+    width: 68px;
+    height: 68px;
+}
+
+.montador.sem-3d .montador-item-foto { display: none; }
+.montador.sem-3d .montador-item-add { padding-left: 16px; }
+
+.montador-item-texto b {
+    display: block;
+    margin-bottom: 3px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--branco);
+}
+
+.montador-item-texto small {
+    display: block;
+    font-size: 0.8rem;
+    line-height: 1.4;
+    color: rgba(255, 255, 255, 0.62);
+}
+
+.montador-contador {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-radius: 999px;
+    background: rgba(8, 13, 28, 0.6);
+}
+
+.montador-item .montador-contador { margin: 0 10px 10px; }
+
+.montador-contador button {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    font-size: 1.3rem;
+    line-height: 1;
+    color: var(--laranja-claro);
+    transition: background var(--transicao), transform 0.12s var(--ease-out);
+}
+
+.montador-contador button:active { transform: scale(0.9); }
+
+.montador-contador span {
+    min-width: 28px;
+    text-align: center;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.montador-dica {
+    margin-top: 14px;
+    font-size: 0.88rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+/* ---------- OUTRO ITEM ---------- */
+.montador-outro {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 14px 12px;
+    padding: 22px;
+    border-radius: 22px;
+    background: rgba(255, 255, 255, 0.045);
+    border: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.montador-outro > * { grid-column: 1 / -1; }
+.montador-outro > .montador-terco { grid-column: span 2; }
+.montador-outro > .montador-meio { grid-column: span 3; }
+.montador-outro .orcamento-campo > span { letter-spacing: 0; text-transform: none; font-size: 0.86rem; color: rgba(255, 255, 255, 0.72); }
+
+.montador-marcar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    font-size: 0.95rem;
+    color: rgba(255, 255, 255, 0.82);
+    cursor: pointer;
+}
+
+.montador-marcar input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--laranja);
+}
+
+/* ---------- LISTA ---------- */
+.montador-resumo {
+    margin-top: 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.montador-resumo-topo {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.montador-resumo-topo h3 { font-size: 1.15rem; }
+.montador-resumo-topo span { font-size: 0.92rem; color: rgba(255, 255, 255, 0.65); }
+
+.montador-limpar {
+    margin-left: auto;
+    padding: 8px 0;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.65);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.montador-lista li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 9px 0;
+}
+
+.montador-lista li + li { border-top: 1px solid rgba(255, 255, 255, 0.07); }
+
+.montador-lista-nome {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    font-size: 0.96rem;
+    line-height: 1.35;
+}
+
+.montador-lista-nome small {
+    display: block;
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.montador-lista .montador-contador { flex-shrink: 0; }
+
+.montador-resumo .btn-cta {
+    width: 100%;
+    margin-top: 18px;
+}
+
+/* ---------- AVISO RÁPIDO ---------- */
+.montador-aviso {
+    position: fixed;
+    left: 50%;
+    bottom: 28px;
+    z-index: 1500;
+    width: max-content;
+    max-width: min(420px, calc(100vw - 120px));
+    padding: 13px 20px;
+    border-radius: 16px;
+    background: var(--branco);
+    color: var(--texto);
+    font-size: 0.93rem;
+    font-weight: 500;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 12px);
+    transition: opacity 0.2s var(--ease-out), transform 0.2s var(--ease-out), visibility 0.2s;
+}
+
+.montador-aviso.visivel {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+}
+
+/* ---------- CARGA DENTRO DO FORMULÁRIO DE CONTATO ---------- */
+.orcamento-carga {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 16px;
+    background: rgba(236, 149, 95, 0.12);
+    border: 1px solid rgba(236, 149, 95, 0.4);
+}
+
+.orcamento-carga b { display: block; font-size: 0.98rem; }
+.orcamento-carga span { font-size: 0.9rem; color: rgba(255, 255, 255, 0.75); }
+
+.orcamento-carga a {
+    flex-shrink: 0;
+    padding: 6px 0;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--laranja-claro);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .montador-item:not(.na-carga):hover { border-color: rgba(236, 149, 95, 0.4); background: rgba(255, 255, 255, 0.07); }
+    .montador-aba:not([aria-pressed="true"]):hover,
+    .montador-viagens button:not([aria-pressed="true"]):hover { border-color: rgba(236, 149, 95, 0.5); color: var(--branco); }
+    .montador-contador button:hover { background: rgba(236, 149, 95, 0.18); }
+}
+
+/* ---------- CELULAR E TABLET ----------
+   A picape fica presa no topo enquanto a pessoa escolhe os itens */
+@media (max-width: 960px) {
+    .montador-grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+
+    .montador-palco {
+        top: calc(var(--altura-header) + 8px);
+        z-index: 5;
+        border-radius: 22px;
+        box-shadow: 0 18px 30px -12px rgba(8, 13, 28, 0.9);
+    }
+
+    .montador-cena { height: 31svh; min-height: 190px; max-height: 340px; }
+    .montador-medidas { margin-top: 7px; font-size: 0.75rem; }
+    .montador-viagens { top: 10px; left: 10px; right: 10px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .montando-carga .whatsapp-flutuante { opacity: 0; visibility: hidden; }
+    .montador-situacao { padding: 11px 16px 13px; }
+    .montador-situacao h3 { font-size: 1.05rem; }
+    .montador-barra { margin-top: 9px; }
+    .montador-nao-cabe { margin-top: 9px; font-size: 0.85rem; line-height: 1.4; }
+
+    /* Categorias numa linha só, rolando de lado */
+    .montador-abas {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        margin: 0 -18px 14px;
+        padding: 2px 18px;
+        scrollbar-width: none;
+    }
+    .montador-abas::-webkit-scrollbar { display: none; }
+}
+
+/* Rótulo que quebra em duas linhas não desalinha os campos */
+.montador-outro .orcamento-campo {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+}
+
+/* Com o teclado do celular aberto, ou em tela baixa, a picape presa
+   no topo cobriria os campos: nesses casos ela rola junto com a página */
+@media (max-width: 960px) {
+    .montador.digitando .montador-palco { position: relative; top: 0; }
+}
+
+@media (max-height: 560px) {
+    .montador .montador-palco { position: relative; top: 0; }
+}
+
+@media (max-width: 560px) {
+    .montador-situacao h3 { font-size: 0.98rem; }
+    .montador-numeros { font-size: 0.8rem; }
+    .montador-numeros span + span { margin-left: 8px; }
+    .montador-item-add { flex-direction: column; align-items: flex-start; gap: 4px; padding: 10px 12px; }
+    .montador-item-foto { flex-basis: 64px; }
+    .montador.sem-3d .montador-item-add { padding-left: 12px; }
+    .montador-outro { padding: 18px 14px; gap: 12px 10px; }
+    .montador-outro .orcamento-campo input { padding: 12px; }
+}
